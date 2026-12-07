@@ -893,6 +893,8 @@ pgqp_gc_storage(void)
 	int			i;
 	int			items_count;
 	int64		storage_offset;
+	int64		live_storage_size;
+	int64		storage_limit;
 	int64		current_offset;
 	instr_time	start;
 	instr_time	duration;
@@ -902,11 +904,17 @@ pgqp_gc_storage(void)
 	/* copy variables while holding lock */
 	SpinLockAcquire(&s->mutex);
 	storage_offset = s->storage_offset;
+	live_storage_size = s->stats.compressed_queries_size +
+		s->stats.compressed_plans_size;
 	SpinLockRelease(&s->mutex);
 
-	/* check if we really need to perform gc */
+	/*
+	 * Avoid compaction while there is plenty of free space and little dead
+	 * storage.
+	 */
+	storage_limit = pgqp_storage_memory / 100 * PGQP_FREE_PERCENT;
 	if (pgqp_storage_memory - storage_offset >
-		pgqp_storage_memory / 100 * PGQP_FREE_PERCENT)
+		storage_limit && storage_offset - live_storage_size < storage_limit)
 	{
 		return;
 	}

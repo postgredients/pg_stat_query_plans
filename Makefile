@@ -54,3 +54,9 @@ ifneq ($(filter 17 18 19,$(MAJORVERSION)),)
 REGRESS += merge_returning
 endif
 REGRESS += minmax timing cleanup
+
+check-storage-arena-reset:
+	$(MAKE) check REGRESS=storage_arena_reset \
+		REGRESS_OPTS='--temp-config $(CURDIR)/tests/storage_arena_reset.conf'
+
+.PHONY: check-storage-arena-reset
