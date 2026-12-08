@@ -76,13 +76,14 @@ jobs:
           status=$?
 
           if [ "$status" -ne 0 ]; then
-            echo "::group::PostgreSQL regression diffs"
+            echo "===== PostgreSQL regression diffs ====="
             found_diffs=false
             while IFS= read -r diff_file; do
               [ -n "$diff_file" ] || continue
               found_diffs=true
-              echo "--- $diff_file ---"
+              echo "===== $diff_file ====="
               cat "$diff_file"
+              echo "===== end $diff_file ====="
             done < <(find postgresql/contrib/pg_stat_query_plans -type f -name regression.diffs -print)
 
             if [ "$found_diffs" = false ]; then
@@ -92,7 +93,7 @@ jobs:
                 cat postgresql/contrib/pg_stat_query_plans/regression.out
               fi
             fi
-            echo "::endgroup::"
+            echo "===== end regression diagnostics ====="
           fi
 
           exit "$status"
