@@ -227,26 +227,26 @@ CREATE OR REPLACE PROCEDURE sum_one(i int) AS $$
 DECLARE
   r int;
 BEGIN
-  SELECT (i + i)::int INTO r;
+  SELECT (i + i)::int INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 CREATE OR REPLACE PROCEDURE sum_two(i int, j int) AS $$
 DECLARE
   r int;
 BEGIN
-  SELECT (i + j)::int INTO r;
+  SELECT (i + j)::int INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 -- Overloaded functions.
 CREATE OR REPLACE PROCEDURE overload(i int) AS $$
 DECLARE
   r int;
 BEGIN
-  SELECT (i + i)::int INTO r;
+  SELECT (i + i)::int INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 CREATE OR REPLACE PROCEDURE overload(i text) AS $$
 DECLARE
   r text;
 BEGIN
-  SELECT i::text INTO r;
+  SELECT i::text INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 -- Mix of IN/OUT parameters.
 CREATE OR REPLACE PROCEDURE in_out(i int, i2 OUT int, i3 INOUT int) AS $$
@@ -283,9 +283,9 @@ CALL in_out(2, 1, 2);
 SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
  calls | rows |                        query                         
 -------+------+------------------------------------------------------
-     3 |    3 | SELECT (i + i)::int
-     2 |    2 | SELECT (i + j)::int
-     1 |    1 | SELECT i::text
+     3 |    3 | SELECT (i + i)::int        WHERE true
+     2 |    2 | SELECT (i + j)::int        WHERE true
+     1 |    1 | SELECT i::text        WHERE true
      1 |    1 | SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 (4 rows)
 

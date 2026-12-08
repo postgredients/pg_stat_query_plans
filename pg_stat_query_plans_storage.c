@@ -382,7 +382,6 @@ pgqp_update_counters(volatile pgqpCounters * counters,
 	}
 }
 
-#if PG_VERSION_NUM < 140000
 /*
  * Given an arbitrarily long query string, produce a hash for the purposes of
  * identifying the query, without normalizing constants.  Used when hashing
@@ -393,7 +392,6 @@ pgqp_hash_string(const char *str, int len)
 {
 	return DatumGetUInt64(hash_any_extended((const unsigned char *) str, len, 0));
 }
-#endif
 
 /*
  * Store some statistics for a statement.
@@ -444,10 +442,14 @@ pgqp_store(const char *query, uint64 planId, uint64 queryId,
 #if PG_VERSION_NUM >= 140000
 
 	/*
-	 * Nothing to do if compute_query_id isn't enabled and no other module
-	 * computed a query identifier.
+	 * Query identifiers aren't computed for most utility statements.  Those
+	 * statements still need an identifier when track_utility is enabled, so
+	 * allow utility executions through and hash their query text below.  For
+	 * normal statements, keep the existing behavior when compute_query_id is
+	 * disabled and no other module computed a query identifier.
 	 */
-	if (queryId == invalid_id)
+	if (queryId == invalid_id &&
+		!(kind == PGQP_EXEC && qd == NULL && query != NULL))
 	{
 		return;
 	}
@@ -458,6 +460,15 @@ pgqp_store(const char *query, uint64 planId, uint64 queryId,
 	 * location and length if needed.
 	 */
 	query = CleanQuerytext(query, &query_location, &query_len);
+
+	if (queryId == invalid_id)
+	{
+		queryId = pgqp_hash_string(query, query_len);
+
+		/* Reserve zero for invalid identifiers. */
+		if (queryId == invalid_id)
+			queryId = another_any_id;
+	}
 #else
 	if (query_location >= 0)
 	{

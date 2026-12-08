@@ -1185,7 +1185,7 @@ CREATE FUNCTION PLUS_TWO(i INTEGER) RETURNS INTEGER AS $$
 DECLARE
   r INTEGER;
 BEGIN
-  SELECT (i + 1 + 1.0)::INTEGER INTO r;
+  SELECT (i + 1 + 1.0)::INTEGER INTO r WHERE true;
   RETURN r;
 END; $$ LANGUAGE plpgsql;
 SELECT PLUS_TWO(3);
@@ -1266,7 +1266,7 @@ CREATE FUNCTION PLUS_TWO(i INTEGER) RETURNS INTEGER AS $$
 DECLARE
   r INTEGER;
 BEGIN
-  SELECT (i + 1 + 1.0)::INTEGER INTO r;
+  SELECT (i + 1 + 1.0)::INTEGER INTO r WHERE true;
   RETURN r;
 END; $$ LANGUAGE plpgsql;
 SELECT PLUS_TWO(-1);
@@ -1299,7 +1299,7 @@ SELECT PLUS_ONE(1);
 SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
  calls | rows |                        query                         
 -------+------+------------------------------------------------------
-     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER
+     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER        WHERE true
      2 |    2 | SELECT (i + 1.0)::INTEGER LIMIT 1 
      2 |    2 | SELECT PLUS_ONE(3);
      2 |    2 | SELECT PLUS_TWO(-1);
@@ -1324,7 +1324,7 @@ SELECT PLUS_THREE(10);
 SELECT toplevel, calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
  toplevel | calls | rows |                                     query                                      
 ----------+-------+------+--------------------------------------------------------------------------------
- f        |     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER
+ f        |     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER        WHERE true
  f        |     2 |    2 | SELECT (i + 1.0)::INTEGER LIMIT 1 
  t        |     2 |    2 | SELECT PLUS_ONE(3);
  t        |     2 |    2 | SELECT PLUS_THREE(8);
