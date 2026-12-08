@@ -1,0 +1,62 @@
+name: PostgreSQL regression tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pg15-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pg15:
+    name: PostgreSQL 15 regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out pg_stat_query_plans
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check out PostgreSQL 15
+        uses: actions/checkout@v7
+        with:
+          repository: postgres/postgres
+          ref: REL_15_STABLE
+          path: postgresql
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential bison flex
+
+      - name: Configure PostgreSQL
+        working-directory: postgresql
+        run: ./configure --without-readline --without-zlib --without-icu --prefix="$GITHUB_WORKSPACE/postgresql/install"
+
+      - name: Build PostgreSQL
+        working-directory: postgresql
+        run: make -j2
+
+      - name: Add extension to the PostgreSQL source tree
+        run: |
+          mkdir -p postgresql/contrib/pg_stat_query_plans
+          git archive HEAD | tar -x -C postgresql/contrib/pg_stat_query_plans
+
+      - name: Install PostgreSQL and extension into the test prefix
+        working-directory: postgresql
+        run: |
+          make install DESTDIR="$GITHUB_WORKSPACE/postgresql/tmp_install"
+          make -C contrib/pg_stat_query_plans -j2
+          make -C contrib/pg_stat_query_plans install DESTDIR="$GITHUB_WORKSPACE/postgresql/tmp_install"
+
+      - name: Run regression tests
+        working-directory: postgresql
+        run: make -C contrib/pg_stat_query_plans check
