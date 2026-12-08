@@ -9,14 +9,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: pg15-${{ github.workflow }}-${{ github.ref }}
+  group: pg-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  pg15:
-    name: PostgreSQL 15 regression tests
+  regression:
+    name: PostgreSQL ${{ matrix.pg_version }} regression tests
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_version: [15, 16, 17, 18, 19]
 
     steps:
       - name: Check out pg_stat_query_plans
@@ -24,11 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out PostgreSQL 15
+      - name: Check out PostgreSQL
         uses: actions/checkout@v7
         with:
           repository: postgres/postgres
-          ref: REL_15_STABLE
+          ref: REL_${{ matrix.pg_version }}_STABLE
           path: postgresql
           persist-credentials: false
 
@@ -50,13 +54,8 @@ jobs:
           mkdir -p postgresql/contrib/pg_stat_query_plans
           git archive HEAD | tar -x -C postgresql/contrib/pg_stat_query_plans
 
-      - name: Install PostgreSQL and extension into the test prefix
-        working-directory: postgresql
-        run: |
-          make install DESTDIR="$GITHUB_WORKSPACE/postgresql/tmp_install"
-          make -C contrib/pg_stat_query_plans -j2
-          make -C contrib/pg_stat_query_plans install DESTDIR="$GITHUB_WORKSPACE/postgresql/tmp_install"
+      - name: Build extension
+        run: make -C postgresql/contrib/pg_stat_query_plans -j2
 
       - name: Run regression tests
-        working-directory: postgresql
-        run: make -C contrib/pg_stat_query_plans check
+        run: make -C postgresql/contrib/pg_stat_query_plans check
