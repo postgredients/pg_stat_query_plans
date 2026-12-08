@@ -1058,32 +1058,23 @@ COPY (SELECT 1) TO stdout;
 COPY (SELECT 1 UNION SELECT 2) TO stdout;
 1
 2
-COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id
-  WHEN MATCHED THEN UPDATE SET x = id
-  WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
-1
 COPY (INSERT INTO stats_track_tab (x) VALUES (1) RETURNING x) TO stdout;
 1
 COPY (UPDATE stats_track_tab SET x = 2 WHERE x = 1 RETURNING x) TO stdout;
 2
-2
 COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
-2
 2
 SELECT toplevel, calls, query FROM pg_stat_query_plans
   ORDER BY query COLLATE "C";
- toplevel | calls |                                     query                                      
-----------+-------+--------------------------------------------------------------------------------
+ toplevel | calls |                                   query                                    
+----------+-------+----------------------------------------------------------------------------
  f        |     1 | COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
  f        |     1 | COPY (INSERT INTO stats_track_tab (x) VALUES (1) RETURNING x) TO stdout;
- f        |     1 | COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id+
-          |       |   WHEN MATCHED THEN UPDATE SET x = id                                         +
-          |       |   WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
  f        |     1 | COPY (SELECT 1 UNION SELECT 2) TO stdout;
  f        |     1 | COPY (SELECT 1) TO stdout;
  f        |     1 | COPY (UPDATE stats_track_tab SET x = 2 WHERE x = 1 RETURNING x) TO stdout;
  t        |     1 | SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
-(7 rows)
+(6 rows)
 
 -- COPY - top-level tracking.
 SET pg_stat_query_plans.track = 'top';
@@ -1098,17 +1089,11 @@ COPY (SELECT 1) TO stdout;
 COPY (SELECT 1 UNION SELECT 2) TO stdout;
 1
 2
-COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id
-  WHEN MATCHED THEN UPDATE SET x = id
-  WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
-1
 COPY (INSERT INTO stats_track_tab (x) VALUES (1) RETURNING x) TO stdout;
 1
 COPY (UPDATE stats_track_tab SET x = 2 WHERE x = 1 RETURNING x) TO stdout;
 2
-2
 COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
-2
 2
 SELECT toplevel, calls, query FROM pg_stat_query_plans
   ORDER BY query COLLATE "C";

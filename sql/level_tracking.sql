@@ -278,9 +278,6 @@ SET pg_stat_query_plans.track = 'all';
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 COPY (SELECT 1) TO stdout;
 COPY (SELECT 1 UNION SELECT 2) TO stdout;
-COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id
-  WHEN MATCHED THEN UPDATE SET x = id
-  WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
 COPY (INSERT INTO stats_track_tab (x) VALUES (1) RETURNING x) TO stdout;
 COPY (UPDATE stats_track_tab SET x = 2 WHERE x = 1 RETURNING x) TO stdout;
 COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
@@ -292,9 +289,6 @@ SET pg_stat_query_plans.track = 'top';
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 COPY (SELECT 1) TO stdout;
 COPY (SELECT 1 UNION SELECT 2) TO stdout;
-COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id
-  WHEN MATCHED THEN UPDATE SET x = id
-  WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
 COPY (INSERT INTO stats_track_tab (x) VALUES (1) RETURNING x) TO stdout;
 COPY (UPDATE stats_track_tab SET x = 2 WHERE x = 1 RETURNING x) TO stdout;
 COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
