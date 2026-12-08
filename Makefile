@@ -43,7 +43,7 @@ REGRESS = select dml cursors utility
 ifneq ($(filter 15 16 17 18 19,$(MAJORVERSION)),)
 REGRESS += level_tracking
 endif
-REGRESS += planning user_activity wal privileges
+REGRESS += planning planner_nesting user_activity wal privileges
 # psql's \parse and \bind_named commands used by extended.sql were added in
 # PostgreSQL 18.
 ifneq ($(filter 18 19,$(MAJORVERSION)),)
