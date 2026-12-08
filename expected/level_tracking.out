@@ -161,7 +161,7 @@ EXPLAIN (COSTS OFF) INSERT INTO stats_track_tab VALUES ((1));
 (2 rows)
 
 EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab
-  USING (SELECT id FROM generate_series(1, 10) id) ON x = id
+  USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id);
                       QUERY PLAN                       
@@ -187,16 +187,16 @@ EXPLAIN (COSTS OFF) SELECT 1 UNION SELECT 2;
 
 SELECT toplevel, calls, query FROM pg_stat_query_plans
   ORDER BY query COLLATE "C";
- toplevel | calls |                               query                               
-----------+-------+-------------------------------------------------------------------
+ toplevel | calls |                                    query                                     
+----------+-------+------------------------------------------------------------------------------
  f        |     1 | EXPLAIN (COSTS OFF) (SELECT 1, 2);
  f        |     1 | EXPLAIN (COSTS OFF) (TABLE test_table);
  f        |     1 | EXPLAIN (COSTS OFF) (VALUES (1, 2));
  f        |     1 | EXPLAIN (COSTS OFF) DELETE FROM stats_track_tab;
  f        |     1 | EXPLAIN (COSTS OFF) INSERT INTO stats_track_tab VALUES ((1));
- f        |     1 | EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab                   +
-          |       |   USING (SELECT id FROM generate_series(1, 10) id) ON x = id     +
-          |       |   WHEN MATCHED THEN UPDATE SET x = id                            +
+ f        |     1 | EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab                              +
+          |       |   USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id+
+          |       |   WHEN MATCHED THEN UPDATE SET x = id                                       +
           |       |   WHEN NOT MATCHED THEN INSERT (x) VALUES (id);
  f        |     1 | EXPLAIN (COSTS OFF) SELECT 1 UNION SELECT 2;
  f        |     1 | EXPLAIN (COSTS OFF) SELECT 1;
@@ -273,7 +273,7 @@ EXPLAIN (COSTS OFF) INSERT INTO stats_track_tab VALUES ((1));
 (2 rows)
 
 EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab
-  USING (SELECT id FROM generate_series(1, 10) id) ON x = id
+  USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id);
                       QUERY PLAN                       
@@ -464,7 +464,7 @@ SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 
 -- MERGE, worth its own.
 EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab
-  USING (SELECT id FROM generate_series(1, 10) id) ON x = id
+  USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id)\; EXPLAIN (COSTS OFF) SELECT 1, 2, 3, 4, 5;
                       QUERY PLAN                       
@@ -487,11 +487,11 @@ SELECT toplevel, calls, query FROM pg_stat_query_plans
  toplevel | calls |                                           query                                           
 ----------+-------+-------------------------------------------------------------------------------------------
  f        |     1 | EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab                                           +
-          |       |   USING (SELECT id FROM generate_series(1, 10) id) ON x = id                             +
+          |       |   USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id             +
           |       |   WHEN MATCHED THEN UPDATE SET x = id                                                    +
           |       |   WHEN NOT MATCHED THEN INSERT (x) VALUES (id); EXPLAIN (COSTS OFF) SELECT 1, 2, 3, 4, 5;
  f        |     1 | EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab                                           +
-          |       |   USING (SELECT id FROM generate_series(1, 10) id) ON x = id                             +
+          |       |   USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id             +
           |       |   WHEN MATCHED THEN UPDATE SET x = id                                                    +
           |       |   WHEN NOT MATCHED THEN INSERT (x) VALUES (id); EXPLAIN (COSTS OFF) SELECT 1, 2, 3, 4, 5;
  t        |     1 | SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
@@ -587,7 +587,7 @@ EXPLAIN (COSTS OFF) INSERT INTO stats_track_tab VALUES ((1))\; EXPLAIN (COSTS OF
 ERROR:  INSERT has more expressions than target columns
 LINE 1: ...N (COSTS OFF) INSERT INTO stats_track_tab VALUES ((1), (2));
                                                                    ^
-EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab USING (SELECT id FROM generate_series(1, 10) id) ON x = id
+EXPLAIN (COSTS OFF) MERGE INTO stats_track_tab USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id)\; EXPLAIN (COSTS OFF) SELECT 1, 2, 3, 4, 5;
                       QUERY PLAN                       
@@ -676,7 +676,7 @@ EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) INSERT INTO stats_track_tab VALUES ((1)
 (2 rows)
 
 EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) MERGE INTO stats_track_tab
-  USING (SELECT id FROM generate_series(1, 10) id) ON x = id
+  USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id);
                       QUERY PLAN                       
@@ -708,7 +708,7 @@ SELECT toplevel, calls, query FROM pg_stat_query_plans
  f        |     1 | EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) DELETE FROM stats_track_tab;
  f        |     1 | EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) INSERT INTO stats_track_tab VALUES ((1));
  f        |     1 | EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) MERGE INTO stats_track_tab                   +
-          |       |   USING (SELECT id FROM generate_series(1, 10) id) ON x = id                          +
+          |       |   USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id          +
           |       |   WHEN MATCHED THEN UPDATE SET x = id                                                 +
           |       |   WHEN NOT MATCHED THEN INSERT (x) VALUES (id);
  f        |     1 | EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) SELECT 1;
@@ -760,7 +760,7 @@ EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) INSERT INTO stats_track_tab VALUES ((1)
 (2 rows)
 
 EXPLAIN (COSTS OFF) WITH a AS (SELECT 4) MERGE INTO stats_track_tab
-  USING (SELECT id FROM generate_series(1, 10) id) ON x = id
+  USING (SELECT id FROM generate_series(1, 10) id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id);
                       QUERY PLAN                       
@@ -1058,7 +1058,7 @@ COPY (SELECT 1) TO stdout;
 COPY (SELECT 1 UNION SELECT 2) TO stdout;
 1
 2
-COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) ON x = id
+COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
 1
@@ -1072,12 +1072,12 @@ COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
 2
 SELECT toplevel, calls, query FROM pg_stat_query_plans
   ORDER BY query COLLATE "C";
- toplevel | calls |                                   query                                    
-----------+-------+----------------------------------------------------------------------------
+ toplevel | calls |                                     query                                      
+----------+-------+--------------------------------------------------------------------------------
  f        |     1 | COPY (DELETE FROM stats_track_tab WHERE x = 2 RETURNING x) TO stdout;
  f        |     1 | COPY (INSERT INTO stats_track_tab (x) VALUES (1) RETURNING x) TO stdout;
- f        |     1 | COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) ON x = id            +
-          |       |   WHEN MATCHED THEN UPDATE SET x = id                                     +
+ f        |     1 | COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id+
+          |       |   WHEN MATCHED THEN UPDATE SET x = id                                         +
           |       |   WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
  f        |     1 | COPY (SELECT 1 UNION SELECT 2) TO stdout;
  f        |     1 | COPY (SELECT 1) TO stdout;
@@ -1098,7 +1098,7 @@ COPY (SELECT 1) TO stdout;
 COPY (SELECT 1 UNION SELECT 2) TO stdout;
 1
 2
-COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) ON x = id
+COPY (MERGE INTO stats_track_tab USING (SELECT 1 id) AS merge_source ON x = id
   WHEN MATCHED THEN UPDATE SET x = id
   WHEN NOT MATCHED THEN INSERT (x) VALUES (id) RETURNING x) TO stdout;
 1
@@ -1185,7 +1185,7 @@ CREATE FUNCTION PLUS_TWO(i INTEGER) RETURNS INTEGER AS $$
 DECLARE
   r INTEGER;
 BEGIN
-  SELECT (i + 1 + 1.0)::INTEGER INTO r;
+  SELECT (i + 1 + 1.0)::INTEGER INTO r WHERE true;
   RETURN r;
 END; $$ LANGUAGE plpgsql;
 SELECT PLUS_TWO(3);
@@ -1266,7 +1266,7 @@ CREATE FUNCTION PLUS_TWO(i INTEGER) RETURNS INTEGER AS $$
 DECLARE
   r INTEGER;
 BEGIN
-  SELECT (i + 1 + 1.0)::INTEGER INTO r;
+  SELECT (i + 1 + 1.0)::INTEGER INTO r WHERE true;
   RETURN r;
 END; $$ LANGUAGE plpgsql;
 SELECT PLUS_TWO(-1);
@@ -1299,7 +1299,7 @@ SELECT PLUS_ONE(1);
 SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
  calls | rows |                        query                         
 -------+------+------------------------------------------------------
-     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER
+     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER        WHERE true
      2 |    2 | SELECT (i + 1.0)::INTEGER LIMIT 1 
      2 |    2 | SELECT PLUS_ONE(3);
      2 |    2 | SELECT PLUS_TWO(-1);
@@ -1324,7 +1324,7 @@ SELECT PLUS_THREE(10);
 SELECT toplevel, calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
  toplevel | calls | rows |                                     query                                      
 ----------+-------+------+--------------------------------------------------------------------------------
- f        |     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER
+ f        |     2 |    2 | SELECT (i + 1 + 1.0)::INTEGER        WHERE true
  f        |     2 |    2 | SELECT (i + 1.0)::INTEGER LIMIT 1 
  t        |     2 |    2 | SELECT PLUS_ONE(3);
  t        |     2 |    2 | SELECT PLUS_THREE(8);

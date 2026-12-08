@@ -384,14 +384,24 @@ pgqp_update_counters(volatile pgqpCounters * counters,
 
 /*
  * Given an arbitrarily long query string, produce a hash for the purposes of
- * identifying the query, without normalizing constants.  Used when hashing
- * utility statements.
+ * identifying the query, without normalizing constants.
+ */
+static uint64
+pgqp_hash_query_text(const char *str, int len)
+{
+	return DatumGetUInt64(hash_any_extended((const unsigned char *) str, len, 0));
+}
+
+#if PG_VERSION_NUM < 140000
+/*
+ * Before PostgreSQL 14, utility query IDs are derived from query text here.
  */
 static uint64
 pgqp_hash_string(const char *str, int len)
 {
-	return DatumGetUInt64(hash_any_extended((const unsigned char *) str, len, 0));
+	return pgqp_hash_query_text(str, len);
 }
+#endif
 
 /*
  * Store some statistics for a statement.
@@ -463,7 +473,7 @@ pgqp_store(const char *query, uint64 planId, uint64 queryId,
 
 	if (queryId == invalid_id)
 	{
-		queryId = pgqp_hash_string(query, query_len);
+		queryId = pgqp_hash_query_text(query, query_len);
 
 		/* Reserve zero for invalid identifiers. */
 		if (queryId == invalid_id)

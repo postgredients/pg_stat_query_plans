@@ -38,10 +38,9 @@ endif
 
 # Use MAJORVERSION only after including PGXS/Makefile.global, where it is set.
 REGRESS = select dml cursors utility
-# level_tracking.out uses PostgreSQL 18 EXPLAIN ANALYZE row formatting, and
-# level_tracking.sql uses a FROM subquery without an alias (not accepted by
-# PostgreSQL 15).
-ifneq ($(filter 18 19,$(MAJORVERSION)),)
+# level_tracking uses MERGE RETURNING (PostgreSQL 17+) and has a variant
+# expected file for the EXPLAIN ANALYZE output format change in PostgreSQL 18.
+ifneq ($(filter 17 18 19,$(MAJORVERSION)),)
 REGRESS += level_tracking
 endif
 REGRESS += planning user_activity wal privileges
