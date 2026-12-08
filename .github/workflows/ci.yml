@@ -56,4 +56,15 @@ jobs:
         run: make -C postgresql/contrib/pg_stat_query_plans -j2
 
       - name: Run regression tests
+        id: regression
         run: make -C postgresql/contrib/pg_stat_query_plans check
+
+      - name: Show regression diffs
+        if: ${{ failure() && steps.regression.outcome == 'failure' }}
+        working-directory: postgresql/contrib/pg_stat_query_plans
+        run: |
+          if [ -f regression.diffs ]; then
+            cat regression.diffs
+          else
+            echo "regression.diffs was not produced"
+          fi
