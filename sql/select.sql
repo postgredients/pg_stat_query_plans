@@ -12,7 +12,7 @@ SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 --
 SELECT 1 AS "int";
 
-/* this comment should not appear in the output */
+/* A comment-only query should not create a statistics entry. */;
 SELECT 'hello'
   -- but this one will appear
   AS "text";
