@@ -459,7 +459,10 @@ Bugs and limitations
 
 Support PG>=11
 
-Tests work only for PG15
+The full regression suite is run with PostgreSQL 18 and later. Tests that use
+version-specific EXPLAIN output or psql extended-protocol commands are enabled
+only for PostgreSQL 18 and later; the other regression tests also run on older
+supported PostgreSQL versions.
 
 Authors
 =======

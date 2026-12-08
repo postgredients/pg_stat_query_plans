@@ -19,7 +19,7 @@ SELECT 1 AS "int";
    1
 (1 row)
 
-/* this comment should not appear in the output */
+/* A comment-only query should not create a statistics entry. */;
 SELECT 'hello'
   -- but this one will appear
   AS "text";

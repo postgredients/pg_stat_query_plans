@@ -19,9 +19,6 @@ endif
 PG_CPPFLAGS = -DPGQP_ASSERT_CHECKING
 
 REGRESS_OPTS = --temp-config $(top_srcdir)/contrib/pg_stat_query_plans/pg_stat_query_plans.conf
-REGRESS = select dml cursors utility level_tracking planning \
-	user_activity wal privileges extended minmax timing \
-	cleanup
 # Disabled because these tests require "shared_preload_libraries=pg_stat_statements",
 # which typical installcheck users do not have (e.g. buildfarm clients).
 NO_INSTALLCHECK = 1
@@ -38,3 +35,22 @@ top_builddir = ../..
 include $(top_builddir)/src/Makefile.global
 include $(top_srcdir)/contrib/contrib-global.mk
 endif
+
+# Use MAJORVERSION only after including PGXS/Makefile.global, where it is set.
+REGRESS = select dml cursors utility
+# level_tracking uses MERGE (PostgreSQL 15+), but its output varies by server
+# version. PostgreSQL 18 also changed EXPLAIN ANALYZE row formatting.
+ifneq ($(filter 15 16 17 18 19,$(MAJORVERSION)),)
+REGRESS += level_tracking
+endif
+REGRESS += planning user_activity wal privileges
+# psql's \parse and \bind_named commands used by extended.sql were added in
+# PostgreSQL 18.
+ifneq ($(filter 18 19,$(MAJORVERSION)),)
+REGRESS += extended
+endif
+# MERGE RETURNING is available starting with PostgreSQL 17.
+ifneq ($(filter 17 18 19,$(MAJORVERSION)),)
+REGRESS += merge_returning
+endif
+REGRESS += minmax timing cleanup

@@ -158,26 +158,26 @@ CREATE OR REPLACE PROCEDURE sum_one(i int) AS $$
 DECLARE
   r int;
 BEGIN
-  SELECT (i + i)::int INTO r;
+  SELECT (i + i)::int INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 CREATE OR REPLACE PROCEDURE sum_two(i int, j int) AS $$
 DECLARE
   r int;
 BEGIN
-  SELECT (i + j)::int INTO r;
+  SELECT (i + j)::int INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 -- Overloaded functions.
 CREATE OR REPLACE PROCEDURE overload(i int) AS $$
 DECLARE
   r int;
 BEGIN
-  SELECT (i + i)::int INTO r;
+  SELECT (i + i)::int INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 CREATE OR REPLACE PROCEDURE overload(i text) AS $$
 DECLARE
   r text;
 BEGIN
-  SELECT i::text INTO r;
+  SELECT i::text INTO r WHERE true;
 END; $$ LANGUAGE plpgsql;
 -- Mix of IN/OUT parameters.
 CREATE OR REPLACE PROCEDURE in_out(i int, i2 OUT int, i3 INOUT int) AS $$
