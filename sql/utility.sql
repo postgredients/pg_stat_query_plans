@@ -201,12 +201,14 @@ SELECT calls, rows, query FROM pg_stat_query_plans_sql
   WHERE query LIKE 'SELECT (i + i)%'
      OR query LIKE 'SELECT (i + j)%'
      OR query LIKE 'SELECT i::text%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'SELECT (i + i)%'
      OR query LIKE 'SELECT (i + j)%'
      OR query LIKE 'SELECT i::text%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 \pset format aligned
 
 -- COPY
@@ -242,10 +244,12 @@ DROP TABLE ctas_stats_2;
 \pset format unaligned
 SELECT calls, rows, query FROM pg_stat_query_plans_sql
   WHERE query LIKE 'CREATE TABLE ctas_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'CREATE TABLE ctas_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 \pset format aligned
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 
@@ -385,12 +389,14 @@ SELECT calls, rows, query FROM pg_stat_query_plans_sql
      OR query LIKE 'DECLARE pgss_cursor CURSOR FOR%'
      OR query LIKE 'FETCH % pgss_cursor%'
      OR query LIKE 'SELECT generate_series(1, 10) c INTO pgss_select_into%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'CREATE TABLE pgss_ctas AS%'
      OR query LIKE 'DECLARE pgss_cursor CURSOR FOR%'
      OR query LIKE 'SELECT generate_series(1, 10) c INTO pgss_select_into%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 \pset format aligned
 
 DROP MATERIALIZED VIEW pgss_matv;

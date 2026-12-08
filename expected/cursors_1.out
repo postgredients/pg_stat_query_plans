@@ -18,7 +18,8 @@ CLOSE cursor_stats_1;
 \pset format unaligned
 SELECT calls, rows, query FROM pg_stat_query_plans_sql
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 calls|rows|query
 2|2|DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT $1;
 2|0|DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT 1;
@@ -26,7 +27,8 @@ calls|rows|query
 (3 rows)
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 calls|rows|query
 2|2|DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT 1;
 1|1|SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
@@ -60,7 +62,8 @@ COMMIT;
 \pset format unaligned
 SELECT calls, rows, query FROM pg_stat_query_plans_sql
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 calls|rows|query
 2|2|DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT $1;
 1|0|DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT 2;
@@ -69,7 +72,8 @@ calls|rows|query
 (4 rows)
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 calls|rows|query
 2|2|DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT 2;
 1|1|SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;

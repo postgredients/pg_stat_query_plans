@@ -16,10 +16,12 @@ CLOSE cursor_stats_1;
 \pset format unaligned
 SELECT calls, rows, query FROM pg_stat_query_plans_sql
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 \pset format aligned
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 
@@ -36,9 +38,11 @@ COMMIT;
 \pset format unaligned
 SELECT calls, rows, query FROM pg_stat_query_plans_sql
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 SELECT calls, rows, query FROM pg_stat_query_plans
   WHERE query LIKE 'DECLARE cursor_stats_%'
-     OR query LIKE 'SELECT pg_stat_query_plans_reset()%' ORDER BY query COLLATE "C";
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
 \pset format aligned
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
