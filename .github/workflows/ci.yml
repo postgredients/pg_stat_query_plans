@@ -70,15 +70,29 @@ jobs:
       - name: Run regression tests
         id: regression
         run: |
+          set +e
           make -C postgresql/contrib/pg_stat_query_plans \
             PG_CONFIG="$GITHUB_WORKSPACE/postgresql/install/bin/pg_config" check
+          status=$?
 
-      - name: Show regression diffs
-        if: ${{ failure() && steps.regression.outcome == 'failure' }}
-        working-directory: postgresql/contrib/pg_stat_query_plans
-        run: |
-          if [ -f regression.diffs ]; then
-            cat regression.diffs
-          else
-            echo "regression.diffs was not produced"
+          if [ "$status" -ne 0 ]; then
+            echo "::group::PostgreSQL regression diffs"
+            found_diffs=false
+            while IFS= read -r diff_file; do
+              [ -n "$diff_file" ] || continue
+              found_diffs=true
+              echo "--- $diff_file ---"
+              cat "$diff_file"
+            done < <(find postgresql/contrib/pg_stat_query_plans -type f -name regression.diffs -print)
+
+            if [ "$found_diffs" = false ]; then
+              echo "No regression.diffs file was produced."
+              if [ -f postgresql/contrib/pg_stat_query_plans/regression.out ]; then
+                echo "--- regression.out ---"
+                cat postgresql/contrib/pg_stat_query_plans/regression.out
+              fi
+            fi
+            echo "::endgroup::"
           fi
+
+          exit "$status"
