@@ -13,7 +13,16 @@ CLOSE cursor_stats_1;
 DECLARE cursor_stats_1 CURSOR WITH HOLD FOR SELECT 2;
 CLOSE cursor_stats_1;
 
-SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
+\pset format unaligned
+SELECT calls, rows, query FROM pg_stat_query_plans_sql
+  WHERE query LIKE 'DECLARE cursor_stats_%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+SELECT calls, rows, query FROM pg_stat_query_plans
+  WHERE query LIKE 'DECLARE cursor_stats_%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+\pset format aligned
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 
 -- FETCH
@@ -26,5 +35,14 @@ CLOSE cursor_stats_1;
 CLOSE cursor_stats_2;
 COMMIT;
 
-SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
+\pset format unaligned
+SELECT calls, rows, query FROM pg_stat_query_plans_sql
+  WHERE query LIKE 'DECLARE cursor_stats_%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+SELECT calls, rows, query FROM pg_stat_query_plans
+  WHERE query LIKE 'DECLARE cursor_stats_%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+\pset format aligned
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;

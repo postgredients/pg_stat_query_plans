@@ -16,6 +16,8 @@ ifneq ($(shell uname), SunOS)
 LDFLAGS+=-Wl,--build-id
 endif
 
+SHLIB_LINK += $(filter -llz4,$(shell $(PG_CONFIG) --libs))
+
 PG_CPPFLAGS = -DPGQP_ASSERT_CHECKING
 
 REGRESS_OPTS = --temp-config $(top_srcdir)/contrib/pg_stat_query_plans/pg_stat_query_plans.conf
@@ -24,6 +26,9 @@ REGRESS_OPTS = --temp-config $(top_srcdir)/contrib/pg_stat_query_plans/pg_stat_q
 NO_INSTALLCHECK = 1
 
 TAP_TESTS = 0
+
+# contrib-global.mk defines check targets only when REGRESS is already set.
+REGRESS = select dml cursors utility
 
 ifdef USE_PGXS
 PG_CONFIG = pg_config
@@ -37,7 +42,6 @@ include $(top_srcdir)/contrib/contrib-global.mk
 endif
 
 # Use MAJORVERSION only after including PGXS/Makefile.global, where it is set.
-REGRESS = select dml cursors utility
 # level_tracking uses MERGE (PostgreSQL 15+), but its output varies by server
 # version. PostgreSQL 18 also changed EXPLAIN ANALYZE row formatting.
 ifneq ($(filter 15 16 17 18 19,$(MAJORVERSION)),)
@@ -54,6 +58,11 @@ ifneq ($(filter 17 18 19,$(MAJORVERSION)),)
 REGRESS += merge_returning
 endif
 REGRESS += minmax timing cleanup
+
+LZ4_CONFIGURED = $(findstring --with-lz4,$(shell $(PG_CONFIG) --configure))
+ifneq ($(LZ4_CONFIGURED),)
+REGRESS += lz4
+endif
 
 check-storage-arena-reset:
 	$(MAKE) check REGRESS=storage_arena_reset \

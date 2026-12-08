@@ -1,0 +1,5 @@
+# pg_regress's aligned psql tables intentionally contain line padding.
+expected/cursors_1.out whitespace=-blank-at-eol,-blank-at-eof
+expected/utility_1.out whitespace=-blank-at-eol,-blank-at-eof
+expected/cursors_2.out whitespace=-blank-at-eol,-blank-at-eof
+expected/utility_2.out whitespace=-blank-at-eol,-blank-at-eof

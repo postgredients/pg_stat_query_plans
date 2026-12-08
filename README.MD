@@ -283,7 +283,7 @@ These parameters must be set in ``postgresql.conf``. Typical usage might be:
 
 ### pg_stat_query_plans.pgqp_encoding (enum)
 
- Set compression method for stored texts, "pglz" compress texts using PGLZ algorithm, "plaintext" stores texts without compression. The default value is "pglz". Only superusers can change this setting.
+ Set compression method for stored texts. "pglz" uses the PGLZ algorithm, "lz4" uses LZ4 when PostgreSQL was built with `--with-lz4`, and "plaintext" stores texts without compression. The default value is "pglz". Only superusers can change this setting.
 
 
 ### pg_stat_query_plans.example_plan_format (enum)

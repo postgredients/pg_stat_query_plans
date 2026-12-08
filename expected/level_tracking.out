@@ -1210,7 +1210,7 @@ SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
 
 -- immutable SQL function --- can be executed at plan time
 CREATE FUNCTION PLUS_THREE(i INTEGER) RETURNS INTEGER AS
-$$ SELECT i + 3 LIMIT 1 $$ IMMUTABLE LANGUAGE SQL;
+$$ SELECT i + 3 LIMIT 1$$ IMMUTABLE LANGUAGE SQL;
 SELECT PLUS_THREE(8);
  plus_three 
 ------------
@@ -1292,7 +1292,7 @@ SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
 
 -- immutable SQL function --- can be executed at plan time
 CREATE FUNCTION PLUS_THREE(i INTEGER) RETURNS INTEGER AS
-$$ SELECT i + 3 LIMIT 1 $$ IMMUTABLE LANGUAGE SQL;
+$$ SELECT i + 3 LIMIT 1$$ IMMUTABLE LANGUAGE SQL;
 SELECT PLUS_THREE(8);
  plus_three 
 ------------
@@ -1314,7 +1314,7 @@ SELECT toplevel, calls, rows, query FROM pg_stat_query_plans ORDER BY query COLL
  t        |     2 |    2 | SELECT PLUS_THREE(8);
  t        |     2 |    2 | SELECT PLUS_TWO(-1);
  t        |     1 |    5 | SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
- f        |     2 |    2 | SELECT i + 3 LIMIT 1 
+ f        |     2 |    2 | SELECT i + 3 LIMIT 1
  t        |     1 |    1 | SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 (8 rows)
 

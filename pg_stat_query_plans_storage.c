@@ -1,5 +1,7 @@
 #include "postgres.h"
 
+#include <limits.h>
+
 #include "access/parallel.h"
 #include "catalog/pg_authid.h"
 #if PG_VERSION_NUM >= 130000
@@ -42,6 +44,9 @@
 #include "common/pg_lzcompress.h"
 #include "utils/memutils.h"
 #include "utils/timestamp.h"
+#ifdef USE_LZ4
+#include <lz4.h>
+#endif
 
 #include "pg_stat_query_plans_common.h"
 #include "pg_stat_query_plans_parser.h"
@@ -82,6 +87,27 @@ get_decoded_text(volatile pgqpTextStorageEntry * s)
 
 	if (s->text_encoding == PGQP_PLAINTEXT)
 		return SHMEM_TEXT_PTR(s->text_offset);
+#ifdef USE_LZ4
+	else if (s->text_encoding == PGQP_LZ4)
+	{
+		if (s->origin_text_len == 0 || s->text_len == 0 ||
+			s->origin_text_len > MaxAllocSize || s->origin_text_len > INT_MAX ||
+			s->text_len > INT_MAX)
+			return pstrdup(fail_dec_str);
+
+		uncompressed_dst = palloc(s->origin_text_len);
+		dlen = LZ4_decompress_safe(SHMEM_TEXT_PTR(s->text_offset),
+								   uncompressed_dst,
+								   (int) s->text_len,
+								   (int) s->origin_text_len);
+		if (dlen < 0 || (size_t) dlen != s->origin_text_len)
+		{
+			pfree(uncompressed_dst);
+			return pstrdup(fail_dec_str);
+		}
+		return uncompressed_dst;
+	}
+#endif
 	else
 	{
 		uncompressed_dst = palloc(s->origin_text_len);
@@ -157,12 +183,44 @@ pgqp_store_text(const char *data, pgqpTextsKind kind,
 
 		/* store offset to string */
 		entry->text_offset = s->storage_offset;
+		entry->origin_text_len = strlen(data) + 1;
+#ifdef USE_LZ4
+		if (needed_encoding == PGQP_LZ4)
+		{
+			if (entry->origin_text_len > INT_MAX)
+				needed_encoding = PGQP_PLAINTEXT;
+			else
+			{
+				int			input_len = (int) entry->origin_text_len;
+				int			max_compressed = LZ4_compressBound(input_len);
+
+				if (max_compressed <= 0 || (Size) max_compressed > MaxAllocSize)
+					needed_encoding = PGQP_PLAINTEXT;
+				else
+				{
+					char	   *compressed_dst = palloc(max_compressed);
+					int			len = LZ4_compress_default(data, compressed_dst,
+											 input_len, max_compressed);
+
+					if (len <= 0 || len > max_size)
+						needed_encoding = PGQP_PLAINTEXT;
+					else
+					{
+						entry->text_len = len;
+						pgqpAssert(s->storage_offset + entry->text_len < pgqp_storage_memory);
+						memcpy(SHMEM_TEXT_PTR(s->storage_offset), compressed_dst, len);
+						entry->text_encoding = PGQP_LZ4;
+					}
+					pfree(compressed_dst);
+				}
+			}
+		}
+#endif
 		if (needed_encoding == PGQP_PGLZ)
 		{
 			char	   *compressed_dst;
 			int			len;
 
-			entry->origin_text_len = strlen(data) + 1;
 			compressed_dst = palloc(PGLZ_MAX_OUTPUT(entry->origin_text_len));
 			len = pglz_compress(data, entry->origin_text_len, compressed_dst,
 								PGLZ_strategy_default);

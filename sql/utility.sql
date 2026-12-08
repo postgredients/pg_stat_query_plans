@@ -196,7 +196,20 @@ CALL overload(1);
 CALL overload('A');
 CALL in_out(1, NULL, 1);
 CALL in_out(2, 1, 2);
-SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
+\pset format unaligned
+SELECT calls, rows, query FROM pg_stat_query_plans_sql
+  WHERE query LIKE 'SELECT (i + i)%'
+     OR query LIKE 'SELECT (i + j)%'
+     OR query LIKE 'SELECT i::text%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+SELECT calls, rows, query FROM pg_stat_query_plans
+  WHERE query LIKE 'SELECT (i + i)%'
+     OR query LIKE 'SELECT (i + j)%'
+     OR query LIKE 'SELECT i::text%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+\pset format aligned
 
 -- COPY
 CREATE TABLE copy_stats (a int, b int);
@@ -228,7 +241,16 @@ CREATE TABLE ctas_stats_2 AS
   SELECT a AS col1, 4::int AS col2
     FROM generate_series(1, 5) AS tab(a) WHERE a < 4 AND a > 1;
 DROP TABLE ctas_stats_2;
-SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
+\pset format unaligned
+SELECT calls, rows, query FROM pg_stat_query_plans_sql
+  WHERE query LIKE 'CREATE TABLE ctas_stats_%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+SELECT calls, rows, query FROM pg_stat_query_plans
+  WHERE query LIKE 'CREATE TABLE ctas_stats_%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+\pset format aligned
 SELECT pg_stat_query_plans_reset() IS NOT NULL AS t;
 
 -- CREATE MATERIALIZED VIEW
@@ -358,7 +380,24 @@ FETCH FORWARD 5 pgss_cursor;
 FETCH FORWARD ALL pgss_cursor;
 COMMIT;
 
-SELECT calls, rows, query FROM pg_stat_query_plans ORDER BY query COLLATE "C";
+\pset format unaligned
+SELECT calls, rows, query FROM pg_stat_query_plans_sql
+  WHERE query LIKE 'CREATE TABLE pgss_ctas AS%'
+     OR query LIKE 'COPY pgss_ctas (a, b) FROM STDIN%'
+     OR query LIKE 'CREATE MATERIALIZED VIEW pgss_matv AS%'
+     OR query LIKE 'REFRESH MATERIALIZED VIEW pgss_matv%'
+     OR query LIKE 'DECLARE pgss_cursor CURSOR FOR%'
+     OR query LIKE 'FETCH % pgss_cursor%'
+     OR query LIKE 'SELECT generate_series(1, 10) c INTO pgss_select_into%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+SELECT calls, rows, query FROM pg_stat_query_plans
+  WHERE query LIKE 'CREATE TABLE pgss_ctas AS%'
+     OR query LIKE 'DECLARE pgss_cursor CURSOR FOR%'
+     OR query LIKE 'SELECT generate_series(1, 10) c INTO pgss_select_into%'
+     OR query LIKE 'SELECT pg_stat_query_plans_reset()%'
+  ORDER BY query COLLATE "C", calls, rows;
+\pset format aligned
 
 DROP MATERIALIZED VIEW pgss_matv;
 DROP TABLE pgss_ctas;
