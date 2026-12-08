@@ -47,17 +47,31 @@ jobs:
         working-directory: postgresql
         run: make -j2
 
+      - name: Install PostgreSQL
+        working-directory: postgresql
+        run: |
+          make install
+          echo "$GITHUB_WORKSPACE/postgresql/install/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$GITHUB_WORKSPACE/postgresql/install/lib" >> "$GITHUB_ENV"
+
+      - name: Verify PostgreSQL version
+        run: pg_config --version
+
       - name: Add extension to the PostgreSQL source tree
         run: |
           mkdir -p postgresql/contrib/pg_stat_query_plans
           git archive HEAD | tar -x -C postgresql/contrib/pg_stat_query_plans
 
       - name: Build extension
-        run: make -C postgresql/contrib/pg_stat_query_plans -j2
+        run: |
+          make -C postgresql/contrib/pg_stat_query_plans \
+            PG_CONFIG="$GITHUB_WORKSPACE/postgresql/install/bin/pg_config" -j2
 
       - name: Run regression tests
         id: regression
-        run: make -C postgresql/contrib/pg_stat_query_plans check
+        run: |
+          make -C postgresql/contrib/pg_stat_query_plans \
+            PG_CONFIG="$GITHUB_WORKSPACE/postgresql/install/bin/pg_config" check
 
       - name: Show regression diffs
         if: ${{ failure() && steps.regression.outcome == 'failure' }}
